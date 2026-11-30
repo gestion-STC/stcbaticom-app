@@ -125,6 +125,16 @@ describe("relais — chaque fonction vise son homologue commercial-", () => {
   })
 })
 
+describe("relais — soumettre-dossier-st : clé publique de STC par défaut (comme en ligne, 30/11/2026)", () => {
+  it("sans le secret RELAIS_STC_CLE_PUBLIQUE, la clé anon (publique) de STC sert : les pièces sont recopiées", () => {
+    const code = readFileSync(new URL("./supabase/functions/soumettre-dossier-st/index.ts", import.meta.url), "utf8")
+    const cle = code.match(/const CLE_PUBLIQUE_STC = "([^"]+)"/)?.[1] ?? ""
+    const charge = JSON.parse(Buffer.from(cle.split(".")[1] ?? "", "base64url").toString("utf8"))
+    expect(charge).toMatchObject({ ref: "yytpxonzlhdevddpkjzy", role: "anon" })
+    expect(code).toContain('Deno.env.get(k) || (k === "RELAIS_STC_CLE_PUBLIQUE" ? CLE_PUBLIQUE_STC : undefined)')
+  })
+})
+
 describe("relais — page GitHub Pages", () => {
   it("renvoie vers stcbatiment.com/commercial/ en gardant les paramètres ; 404 identique ; logo des signatures gardé", () => {
     const dossier = new URL("./pages/", import.meta.url)
